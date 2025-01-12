@@ -6,6 +6,7 @@ struct Index {
   build() {
     RelativeContainer() {
       Text(this.message)
+        .fontColor($r('app.color.common_green'))
         .id('HelloWorld')
         .fontSize(50)
         .fontWeight(FontWeight.Bold)
