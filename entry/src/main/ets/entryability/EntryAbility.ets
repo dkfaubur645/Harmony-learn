@@ -2,10 +2,13 @@ import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { logger } from '../commons/utils/Logger';
+import { fullScreen } from '../commons/utils/fullScreen';
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     logger.info('testTag', '%{public}s', 'Ability onCreate');
+    AppStorage.setOrCreate('context', this.context)
+    // fullScreen.enable()
   }
 
   onDestroy(): void {

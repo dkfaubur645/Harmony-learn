@@ -1,21 +1,28 @@
+import { fullScreen } from '../commons/utils/fullScreen'
+
 @Entry
 @Component
 struct Index {
-  @State message: string = 'Hello World';
+  @StorageProp('topHeight') topHeight: number = 0
+  @StorageProp('bottomHeight') bottomHeight: number = 0
 
   build() {
-    RelativeContainer() {
-      Text(this.message)
-        .fontColor($r('app.color.common_green'))
-        .id('HelloWorld')
-        .fontSize(50)
-        .fontWeight(FontWeight.Bold)
-        .alignRules({
-          center: { anchor: '__container__', align: VerticalAlign.Center },
-          middle: { anchor: '__container__', align: HorizontalAlign.Center }
+    Column() {
+      Text('top')
+      Blank()
+      Text('bottom')
+      Button('开启沉浸式')
+        .onClick(() => {
+          fullScreen.enable()
+        })
+      Button('关闭沉浸式')
+        .onClick(() => {
+          fullScreen.disable()
         })
     }
-    .height('100%')
     .width('100%')
+    .height('100%')
+    .backgroundColor('red')
+    .padding({ top: this.topHeight, bottom: this.bottomHeight })
   }
 }

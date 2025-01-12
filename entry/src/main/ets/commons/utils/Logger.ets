@@ -29,4 +29,4 @@ class Logger {
   }
 }
 
-export const logger =  new Logger(LOGGER_PREFIX, 0x1234);
+export const logger = new Logger(LOGGER_PREFIX, 0x1234);
