@@ -8,7 +8,7 @@ export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     logger.info('testTag', '%{public}s', 'Ability onCreate');
     AppStorage.setOrCreate('context', this.context)
-    // fullScreen.enable()
+    //
   }
 
   onDestroy(): void {
@@ -18,7 +18,8 @@ export default class EntryAbility extends UIAbility {
   onWindowStageCreate(windowStage: window.WindowStage): void {
     // Main window is created, set main page for this ability
     logger.info('testTag', '%{public}s', 'Ability onWindowStageCreate');
-
+    // 开启沉浸式
+    fullScreen.enable()
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
         logger.error('testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err) ?? '');

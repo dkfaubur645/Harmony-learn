@@ -1,4 +1,5 @@
 import { fullScreen } from '../commons/utils/fullScreen'
+import { statusBar } from '../commons/utils/StatusBar'
 
 @Entry
 @Component
@@ -18,6 +19,14 @@ struct Index {
       Button('关闭沉浸式')
         .onClick(() => {
           fullScreen.disable()
+        })
+      Button('light')
+        .onClick(() => {
+          statusBar.setLightBar()
+        })
+      Button('Dark')
+        .onClick(() => {
+          statusBar.setDarkBar()
         })
     }
     .width('100%')
