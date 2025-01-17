@@ -1,5 +1,6 @@
 import { HcClockIn } from '../commons/components/HcClockIn'
 import { HcSearchBox } from '../commons/components/HcSearchBox'
+import { HomeCategory } from '../views/home/HomeCategory'
 
 @Component
 export struct HomePage {
@@ -45,6 +46,11 @@ export struct HomePage {
         .itemHeight(4)
         .selectedItemHeight(4)
         .selectedColor($r('app.color.white')))
+
+      Column() {
+        HomeCategory()
+      }
+
 
     }
     .padding({ top: this.topHeight })
