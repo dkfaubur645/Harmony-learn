@@ -1,5 +1,6 @@
 import { HcClockIn } from '../commons/components/HcClockIn'
 import { HcSearchBox } from '../commons/components/HcSearchBox'
+import { HcTag } from '../commons/components/HcTag'
 import { HomeCategory } from '../views/home/HomeCategory'
 
 @Component

@@ -1,3 +1,4 @@
+import { HcTag } from '../../commons/components/HcTag'
 import { QuestionType } from '../../models'
 
 @Component
@@ -51,7 +52,7 @@ export struct HomeCategory {
       Tabs({ index: this.activeIndex }) {
         ForEach(this.questionTypeList, (item: QuestionType, i) => {
           TabContent() {
-
+            
           }
           .tabBar(this.TabBarBuilder(item, i))
         })

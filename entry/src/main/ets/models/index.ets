@@ -3,3 +3,8 @@ export interface QuestionType {
   name: string
   displayNewestFlag: 0 | 1
 }
+
+export interface HcTagInfo{
+  text: string
+  color: ResourceColor
+}
