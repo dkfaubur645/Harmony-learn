@@ -7,13 +7,24 @@ import { promptAction } from '@kit.ArkUI'
 export struct QuestionListComp {
   // 试题ID
   @Prop typeId: number
-  @Prop sort: SortType = SortType.Default
   @State page: number = 1
+  @Prop
+  @Watch('onChangeSort') sort: SortType = SortType.Default
+  @Prop
+  activeIndex: number
+  @Prop
+  index: number
   // 控制刷新的状态
   @State isRefreshing: boolean = false
   @State list: QuestionItem[] = []
   @State isFinished: boolean = false
   @State isLoading: boolean = false
+
+  onChangeSort() {
+    if (this.activeIndex === this.index) {
+      this.isRefreshing = true
+    }
+  }
 
   getQuestionList(): Promise<PageData<QuestionItem>> {
     return httpClient.request<PageData<QuestionItem>>({
