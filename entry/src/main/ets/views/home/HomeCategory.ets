@@ -55,7 +55,7 @@ export struct HomeCategory {
       Tabs({ index: this.activeIndex }) {
         ForEach(this.questionTypeList, (item: QuestionType, i) => {
           TabContent() {
-            QuestionListComp()
+            QuestionListComp({typeId: item.id})
           }
           .tabBar(this.TabBarBuilder(item, i))
         })
