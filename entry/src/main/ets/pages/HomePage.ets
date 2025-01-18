@@ -52,7 +52,6 @@ export struct HomePage {
         HomeCategory()
       }
 
-
     }
     .padding({ top: this.topHeight })
     .width('100%')
