@@ -40,7 +40,7 @@ export struct HomePage {
             this.SwiperItemBuilder(item)
           })
       }
-      .margin({ bottom: 16 })
+      .margin({ top: 16, bottom: 16 })
       .autoPlay(true)
       .indicator(DotIndicator.dot()
         .bottom(4)
@@ -51,6 +51,9 @@ export struct HomePage {
       Column() {
         HomeCategory()
       }
+      .width('100%')
+      .layoutWeight(1)
+      .backgroundColor($r('app.color.white'))
 
     }
     .padding({ top: this.topHeight })

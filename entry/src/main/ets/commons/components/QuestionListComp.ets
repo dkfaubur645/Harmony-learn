@@ -9,6 +9,29 @@ export struct QuestionListComp {
   @State isFinished: boolean = false
   @State isLoading: boolean = false
 
+  onRefresh() {
+    setTimeout(() => {
+      this.list = []
+      for (let i = 0; i < 10; i++) {
+        this.list.push({} as QuestionItem)
+      }
+      this.isRefreshing = false
+      this.isFinished = false
+    }, 1000)
+  }
+
+  onLoad() {
+    setTimeout(() => {
+      for (let i = 0; i < 10; i++) {
+        this.list.push({} as QuestionItem)
+      }
+      this.isLoading = false
+      if (this.list.length >= 30) {
+        this.isFinished = true
+      }
+    }, 1000)
+  }
+
   @Builder
   LoadMoreBuilder() {
     ListItem() {
@@ -75,33 +98,9 @@ export struct QuestionListComp {
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.None)
     }
-  }
-
-  onRefresh() {
-    setTimeout(() => {
-      this.list = []
-      for (let i = 0; i < 10; i++) {
-        this.list.push({} as QuestionItem)
-      }
-      this.isRefreshing = false
-      this.isFinished = false
-    }, 1000)
-  }
-
-  onRefreshing() {
-    this.onRefresh()
-  }
-
-  onLoad() {
-    setTimeout(() => {
-      for (let i = 0; i < 10; i++) {
-        this.list.push({} as QuestionItem)
-      }
-      this.isLoading = false
-      if (this.list.length >= 40) {
-        this.isFinished = true
-      }
-    }, 1000)
+    .onRefreshing(() => {
+      this.onRefresh()
+    })
   }
 }
 
