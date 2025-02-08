@@ -3,6 +3,7 @@ import { promptAction, router } from '@kit.ArkUI'
 import { http } from '@kit.NetworkKit'
 import { User } from '../models'
 import { httpClient } from '../commons/utils/HttpClient'
+import { auth } from '../commons/components/Auth'
 
 interface LoginParams {
   username: string
@@ -47,7 +48,7 @@ struct LoginPage {
         }
       })
       this.loading = false
-      AppStorage.setOrCreate<User>('user', user)
+      auth.setUser(user)
       router.back()
     } catch (e) {
       this.loading = false

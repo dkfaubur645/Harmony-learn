@@ -1,7 +1,8 @@
-import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from '@ohos/axios'
+import axios, { AxiosError, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from '@ohos/axios'
 import { QuestionType } from '../../models'
 import { BusinessError } from '@kit.BasicServicesKit'
 import { logger } from './Logger'
+import { auth } from '../components/Auth'
 
 /**
  * Http 请求工具，基于 axios 封装
@@ -11,6 +12,16 @@ export const baseURL = 'https://api-harmony-teach.itheima.net/hm/'
 export const instance = axios.create({
   baseURL,
   timeout: 100000
+})
+
+instance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const user = auth.getUser()
+  if (user.token) {
+    config.headers.Authorization = `Bearer ${user.token}`
+  }
+  return config
+}, (err: AxiosError) => {
+  return Promise.reject(err)
 })
 
 instance.interceptors.response.use((res: AxiosResponse) => {

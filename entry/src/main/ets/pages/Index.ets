@@ -1,3 +1,4 @@
+import { auth } from '../commons/components/Auth';
 import { fullScreen } from '../commons/utils/fullScreen'
 import { statusBar } from '../commons/utils/StatusBar'
 import { HomePage } from './HomePage';
@@ -10,6 +11,8 @@ interface TabItem {
   activeIcon: Resource
   name: string
 }
+
+auth.initUser()
 
 @Entry
 @Component

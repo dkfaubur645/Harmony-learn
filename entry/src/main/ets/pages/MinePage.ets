@@ -3,6 +3,7 @@ import { router } from '@kit.ArkUI'
 import { statusBar } from '../commons/utils/StatusBar'
 import { User } from '../models'
 import { formatTime } from '../commons/utils'
+import { UserStoreKey } from '../commons/components/Auth'
 
 interface Nav {
   icon: ResourceStr
@@ -22,7 +23,7 @@ interface Tool {
 export struct MinePage {
   @StorageProp('topHeight')
   topHeight: number = 0
-  @StorageProp('user') user: User = {} as User
+  @StorageProp(UserStoreKey) user: User = {} as User
 
   @Builder
   navBuilder(nav: Nav) {
