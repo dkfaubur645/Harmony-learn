@@ -4,6 +4,8 @@ import { http } from '@kit.NetworkKit'
 import { User } from '../models'
 import { httpClient } from '../commons/utils/HttpClient'
 import { auth } from '../commons/components/Auth'
+import { emitter } from '@kit.BasicServicesKit'
+import { LOGIN_EVENT } from '../commons/constants'
 
 interface LoginParams {
   username: string
@@ -49,7 +51,14 @@ struct LoginPage {
       })
       this.loading = false
       auth.setUser(user)
-      router.back()
+      emitter.emit(LOGIN_EVENT)
+      // 有 return_url 就回跳
+      const params = router.getParams() as Record<string, string> || {}
+      if (params?.return_url) {
+        router.replaceUrl({ url: params.return_url, params })
+      } else {
+        router.back()
+      }
     } catch (e) {
       this.loading = false
       promptAction.showToast({ message: e.message })

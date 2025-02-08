@@ -6,6 +6,8 @@ import { QuestionListComp } from '../../commons/components/QuestionListComp'
 import { QuestionItemComp } from '../../commons/components/QuestionsItemComp'
 import { httpClient } from '../../commons/utils/HttpClient'
 import { QuestionItem, QuestionType, SortType } from '../../models'
+import { emitter } from '@kit.BasicServicesKit'
+import { LOGIN_EVENT } from '../../commons/constants'
 
 @Component
 export struct HomeCategory {
@@ -25,6 +27,9 @@ export struct HomeCategory {
 
   aboutToAppear(): void {
     this.getQuestionTypeList()
+    emitter.on(LOGIN_EVENT, () => {
+      this.getQuestionTypeList()
+    })
   }
 
   async getQuestionTypeList() {
