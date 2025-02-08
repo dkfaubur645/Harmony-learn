@@ -1,5 +1,6 @@
 import { it } from '@ohos/hypium'
 import { FilterButton } from '../../commons/components/FilterButton'
+import { HcSkeleton, HcSkeletonItem } from '../../commons/components/HcSkeleton'
 import { HcTag } from '../../commons/components/HcTag'
 import { QuestionListComp } from '../../commons/components/QuestionListComp'
 import { QuestionItemComp } from '../../commons/components/QuestionsItemComp'
@@ -19,14 +20,18 @@ export struct HomeCategory {
   filterDataSort: SortType = SortType.Default
   @State
   sort: SortType = SortType.Default
+  @State
+  loading: boolean = false
 
   aboutToAppear(): void {
     this.getQuestionTypeList()
   }
 
   async getQuestionTypeList() {
+    this.loading = true
     const res = await httpClient.request<QuestionType[]>({ url: 'question/type' })
     this.questionTypeList = res
+    this.loading = false
   }
 
   @Builder
@@ -149,49 +154,81 @@ export struct HomeCategory {
   }
 
   build() {
-    Stack({ alignContent: Alignment.TopEnd }) {
-      Tabs({ index: this.activeIndex }) {
-        ForEach(this.questionTypeList, (item: QuestionType, i) => {
-          TabContent() {
-            QuestionListComp({
-              typeId: item.id,
-              sort: this.sort,
-              activeIndex: this.activeIndex,
-              index: i
-            })
-          }
-          .tabBar(this.TabBarBuilder(item, i))
+    if (this.loading) {
+      this.SkeletonBuilder()
+    } else {
+      Stack({ alignContent: Alignment.TopEnd }) {
+        Tabs({ index: this.activeIndex }) {
+          ForEach(this.questionTypeList, (item: QuestionType, i) => {
+            TabContent() {
+              QuestionListComp({
+                typeId: item.id,
+                sort: this.sort,
+                activeIndex: this.activeIndex,
+                index: i
+              })
+            }
+            .tabBar(this.TabBarBuilder(item, i))
+          })
+        }
+        .onTabBarClick(i => {
+          this.activeIndex = i
+        })
+        .barMode(BarMode.Scrollable)
+        .barHeight(44)
+        .scrollable(true)
+        .divider({ strokeWidth: 0.5, color: $r('app.color.common_gray_border') })
+
+        Row() {
+          Image($r('app.media.ic_home_filter'))
+            .width(24)
+            .aspectRatio(1)
+        }
+        .width(56)
+        .height(44)
+        .justifyContent(FlexAlign.Center)
+        .linearGradient({ angle: 90, colors: [['#00FFFFFF', 0], ['#FFFFFF', 0.285]] })
+        .bindSheet($$this.isShow, this.FilterSheetBuilder(), {
+          showClose: false,
+          height: 400
+        })
+        .onClick(() => {
+          this.isShow = true
+          this.filterDataIndex = this.activeIndex
         })
       }
-      .onTabBarClick(i => {
-        this.activeIndex = i
-      })
-      .barMode(BarMode.Scrollable)
-      .barHeight(44)
-      .scrollable(true)
-      .divider({ strokeWidth: 0.5, color: $r('app.color.common_gray_border') })
-
-      Row() {
-        Image($r('app.media.ic_home_filter'))
-          .width(24)
-          .aspectRatio(1)
-      }
-      .width(56)
-      .height(44)
-      .justifyContent(FlexAlign.Center)
-      .linearGradient({ angle: 90, colors: [['#00FFFFFF', 0], ['#FFFFFF', 0.285]] })
-      .bindSheet($$this.isShow, this.FilterSheetBuilder(), {
-        showClose: false,
-        height: 400
-      })
-      .onClick(() => {
-        this.isShow = true
-        this.filterDataIndex = this.activeIndex
-      })
+      .width('100%')
+      .layoutWeight(1)
+      .backgroundColor($r('app.color.white'))
     }
-    .width('100%')
-    .layoutWeight(1)
-    .backgroundColor($r('app.color.white'))
+  }
+
+  @Builder
+  SkeletonBuilder() {
+    HcSkeleton() {
+      Column() {
+        Row({ space: 16 }) {
+          HcSkeletonItem({ widthValue: 60 })
+          HcSkeletonItem({ widthValue: 100 })
+          HcSkeletonItem({ widthValue: 80 })
+          HcSkeletonItem({ widthValue: 40 })
+        }
+        .height(44)
+        .width('100%')
+
+        ForEach([1, 2, 3, 4, 5, 6], () => {
+          Column({ space: 10 }) {
+            HcSkeletonItem({ widthValue: '90%' })
+            HcSkeletonItem({ widthValue: '45%' })
+          }
+          .height(80)
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .justifyContent(FlexAlign.Center)
+        })
+      }
+      .padding({ left: 16, right: 16 })
+    }
   }
 }
 
