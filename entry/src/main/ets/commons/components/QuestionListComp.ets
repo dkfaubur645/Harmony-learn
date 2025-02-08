@@ -1,4 +1,4 @@
-import { PageData, QuestionItem, QuestionListParams, SortType } from '../../models'
+import { PageData, QuestionItem, QuestionListParams, QuestionPageParams, SortType } from '../../models'
 import { httpClient } from '../utils/HttpClient'
 import { QuestionItemComp } from './QuestionsItemComp'
 import { promptAction } from '@kit.ArkUI'
@@ -105,7 +105,7 @@ export struct QuestionListComp {
               .onClick(() => {
                 auth.checkAuth({
                   url: 'pages/QuestionPage',
-                  params: {} as Record<string, number>
+                  params: {item} as QuestionPageParams
                 })
               })
           }
