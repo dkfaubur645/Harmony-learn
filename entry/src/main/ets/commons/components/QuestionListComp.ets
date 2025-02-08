@@ -2,6 +2,7 @@ import { PageData, QuestionItem, QuestionListParams, SortType } from '../../mode
 import { httpClient } from '../utils/HttpClient'
 import { QuestionItemComp } from './QuestionsItemComp'
 import { promptAction } from '@kit.ArkUI'
+import { auth } from './Auth'
 
 @Component
 export struct QuestionListComp {
@@ -101,6 +102,12 @@ export struct QuestionListComp {
             QuestionItemComp({
               item: item
             })
+              .onClick(() => {
+                auth.checkAuth({
+                  url: 'pages/QuestionPage',
+                  params: {} as Record<string, number>
+                })
+              })
           }
         })
         this.LoadMoreBuilder()

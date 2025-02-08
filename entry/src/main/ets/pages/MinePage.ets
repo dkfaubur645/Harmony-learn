@@ -3,7 +3,8 @@ import { router } from '@kit.ArkUI'
 import { statusBar } from '../commons/utils/StatusBar'
 import { User } from '../models'
 import { formatTime } from '../commons/utils'
-import { UserStoreKey } from '../commons/components/Auth'
+import { auth, UserStoreKey } from '../commons/components/Auth'
+import { audio } from '@kit.AudioKit'
 
 interface Nav {
   icon: ResourceStr
@@ -133,6 +134,8 @@ export struct MinePage {
         this.navBuilder({
           icon: $r('app.media.ic_mine_history'), name: '历史记录', onClick: () => {
             // TODO
+            this.user.token = ''
+            auth.setUser(this.user)
           }
         })
         this.navBuilder({
