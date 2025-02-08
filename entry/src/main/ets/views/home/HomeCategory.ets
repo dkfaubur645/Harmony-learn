@@ -78,7 +78,7 @@ export struct HomeCategory {
             if (this.filterDataSort === SortType.ViewLow || this.filterDataSort === SortType.ViewHigh) {
               this.filterDataSort = this.filterDataSort === SortType.ViewLow ? SortType.ViewHigh : SortType.ViewLow
             } else {
-              this.filterDataSort = SortType.ViewLow
+              this.filterDataSort = SortType.ViewHigh
             }
           })
         FilterButton({
@@ -93,7 +93,7 @@ export struct HomeCategory {
               this.filterDataSort =
                 this.filterDataSort === SortType.DifficultyLow ? SortType.DifficultyHigh : SortType.DifficultyLow
             } else {
-              this.filterDataSort = SortType.DifficultyLow
+              this.filterDataSort = SortType.DifficultyHigh
             }
           })
         FilterButton({ text: '推荐', selected: this.filterDataSort === SortType.Commend })
@@ -153,7 +153,12 @@ export struct HomeCategory {
       Tabs({ index: this.activeIndex }) {
         ForEach(this.questionTypeList, (item: QuestionType, i) => {
           TabContent() {
-            QuestionListComp({ typeId: item.id, sort: this.sort, activeIndex: this.activeIndex, index: i })
+            QuestionListComp({
+              typeId: item.id,
+              sort: this.sort,
+              activeIndex: this.activeIndex,
+              index: i
+            })
           }
           .tabBar(this.TabBarBuilder(item, i))
         })
