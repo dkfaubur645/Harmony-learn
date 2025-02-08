@@ -1,18 +1,59 @@
 import { HcNavBar } from '../commons/components/HcNavBar'
+import { promptAction, router } from '@kit.ArkUI'
+import { http } from '@kit.NetworkKit'
+import { User } from '../models'
+import { httpClient } from '../commons/utils/HttpClient'
+
+interface LoginParams {
+  username: string
+  password: string
+}
 
 @Entry
 @Component
 struct LoginPage {
   @StorageProp('topHeight')
   topHeight: number = 0
+  // 测试账号：hmheima1 - hmheima10
   @State
-  mobile: string = 'hmheima'
+  mobile: string = 'hmheima5'
   @State
   code: string = 'Hmheima%123'
   @State
   isAgree: boolean = false
   @State
   loading: boolean = false
+
+  async login() {
+    if (this.loading) {
+      return
+    }
+    if (!this.mobile) {
+      return promptAction.showToast({ message: '请输入用户名' })
+    }
+    if (!this.code) {
+      return promptAction.showToast({ message: '请输入密码' })
+    }
+    if (!this.isAgree) {
+      return promptAction.showToast({ message: '请勾选已阅读并同意' })
+    }
+
+    try {
+      this.loading = true
+      const user = await httpClient.request<User, LoginParams>({
+        url: 'login', method: 'post', data: {
+          username: this.mobile,
+          password: this.code
+        }
+      })
+      this.loading = false
+      AppStorage.setOrCreate<User>('user', user)
+      router.back()
+    } catch (e) {
+      this.loading = false
+      promptAction.showToast({ message: e.message })
+    }
+  }
 
   build() {
     Column() {
@@ -85,7 +126,7 @@ struct LoginPage {
         })
         .stateEffect(false)
         .onClick(() => {
-          // TODO
+          this.login()
         })
       }
       .padding({ left: 36, right: 36, top: 30 })
