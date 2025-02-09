@@ -4,6 +4,7 @@ import { QuestionDetail, QuestionPageParams } from '../models'
 import { router } from '@kit.ArkUI'
 import { httpClient } from '../commons/utils/HttpClient'
 import { webview } from '@kit.ArkWeb'
+import { HcLoadingDialog } from '../commons/components/HcLoadingDialog'
 
 @Entry
 @Component
@@ -12,6 +13,11 @@ struct QuestionPage {
   @State
   item: QuestionDetail = {} as QuestionDetail
   controller = new webview.WebviewController()
+  dialog = new CustomDialogController({
+    builder: HcLoadingDialog(),
+    customStyle: true,
+    alignment: DialogAlignment.Center
+  })
 
   async aboutToAppear() {
     const params = router.getParams() as QuestionPageParams
@@ -23,8 +29,14 @@ struct QuestionPage {
   }
 
   async getQuestionDetail(id: string) {
+    this.dialog.open()
     const res = await httpClient.request<QuestionDetail>({ url: `question/${id}` })
+    this.dialog.close()
     return res
+  }
+
+  onPageHide(): void {
+    this.dialog.close()
   }
 
   @Builder
