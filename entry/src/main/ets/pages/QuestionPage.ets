@@ -3,6 +3,7 @@ import { HcTag } from '../commons/components/HcTag'
 import { QuestionDetail, QuestionPageParams } from '../models'
 import { router } from '@kit.ArkUI'
 import { httpClient } from '../commons/utils/HttpClient'
+import { webview } from '@kit.ArkWeb'
 
 @Entry
 @Component
@@ -10,12 +11,14 @@ struct QuestionPage {
   @StorageProp('bottomHeight') bottomHeight: number = 0
   @State
   item: QuestionDetail = {} as QuestionDetail
+  controller = new webview.WebviewController()
 
   async aboutToAppear() {
     const params = router.getParams() as QuestionPageParams
     if (params) {
       this.item = params.item as QuestionDetail
       this.item = await this.getQuestionDetail(this.item.id)
+      this.controller.loadUrl($rawfile('question.html'))
     }
   }
 
@@ -79,9 +82,14 @@ struct QuestionPage {
         .color($r('app.color.common_gray_bg'))
       // 内容
       this.TitleBuilder('答案：')
-      Text(this.item.answer || '')
+      Web({ src: $rawfile('question.html'), controller: this.controller })
+        .width('100%')
         .layoutWeight(1)
-        .padding(16)
+        .onPageEnd(() => {
+          if (this.item.answer) {
+            this.controller.runJavaScript(`writeHtml(\`${this.item.answer}\`)`)
+          }
+        })
 
       Row({ space: 80 }) {
         Row() {
