@@ -5,6 +5,7 @@ import { promptAction, router } from '@kit.ArkUI'
 import { httpClient } from '../commons/utils/HttpClient'
 import { webview } from '@kit.ArkWeb'
 import { HcLoadingDialog } from '../commons/components/HcLoadingDialog'
+import { QuestionShareDialog } from '../views/question/QuestionShareDialog'
 
 @Entry
 @Component
@@ -21,15 +22,22 @@ struct QuestionPage {
     customStyle: true,
     alignment: DialogAlignment.Center
   })
+  shareDialog = new CustomDialogController({
+    builder: QuestionShareDialog({ item: this.item }),
+    customStyle: true,
+    alignment: DialogAlignment.Center
+  })
 
   async aboutToAppear() {
     const params = router.getParams() as QuestionPageParams
     if (params) {
       this.item = params.item as QuestionDetail
       this.list = params.list as QuestionDetail[]
-      this.questionIndex = this.list.findIndex(item => item.id === this.item.id)
-      this.item = await this.getQuestionDetail(this.item.id)
-      this.list[this.questionIndex] = this.item
+      if (!this.item.answer) {
+        this.questionIndex = this.list.findIndex(item => item.id === this.item.id)
+        this.item = await this.getQuestionDetail(this.item.id)
+        this.list[this.questionIndex] = this.item
+      }
       this.controller.loadUrl($rawfile('question.html'))
     }
   }
@@ -114,6 +122,7 @@ struct QuestionPage {
         .onClick(() => this.questionOpt(2, this.item.collectFlag === 1 ? 0 : 1))
       MenuItem({ content: '点我反馈' })
       MenuItem({ content: '试题分享' })
+        .onClick(() => this.shareDialog.open())
     }
     .width(108)
   }

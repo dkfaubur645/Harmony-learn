@@ -1,7 +1,12 @@
+import { auth } from '../commons/components/Auth'
 import { HcClockIn } from '../commons/components/HcClockIn'
 import { HcSearchBox } from '../commons/components/HcSearchBox'
 import { HcTag } from '../commons/components/HcTag'
 import { HomeCategory } from '../views/home/HomeCategory'
+import { scanBarcode } from '@kit.ScanKit'
+import { httpClient } from '../commons/utils/HttpClient'
+import { QuestionDetail } from '../models'
+import { promptAction, router } from '@kit.ArkUI'
 
 @Component
 export struct HomePage {
@@ -20,12 +25,48 @@ export struct HomePage {
     .padding({ left: 16, right: 16 })
   }
 
+  async scanQuestionCode() {
+    // 1.唤起扫码界面
+    try {
+      //     正常唤起扫码
+      //   唤起扫码界面
+      const res = await scanBarcode.startScanForResult(getContext())
+      promptAction.showToast({
+        message: JSON.stringify(res)
+      })
+      const item = await httpClient.request<QuestionDetail>({
+        url: 'hm/question/' + res.originalValue
+      })
+      if (!item) {
+        return promptAction.showToast({
+          message: '请你扫我分享的码~'
+        })
+      }
+      router.pushUrl({
+        url: 'pages/QuestionPage',
+        params: {
+          item,
+          list: [item]
+        }
+      })
+    } catch (e) {
+      promptAction.showToast({
+        message: '当前设备不支持扫码'
+      })
+    }
+  }
+
   build() {
     Column() {
       Row({ space: 10 }) {
         Image($r('app.media.ic_home_scan'))
           .width(24)
           .aspectRatio(1)
+          .onClick(() => {
+            auth.checkAuth(() => {
+              this.scanQuestionCode()
+            })
+          })
         // 搜索框
         HcSearchBox({ layoutWeightValue: 1 })
         HcClockIn()
