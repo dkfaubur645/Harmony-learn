@@ -7,11 +7,16 @@ import { scanBarcode } from '@kit.ScanKit'
 import { httpClient } from '../commons/utils/HttpClient'
 import { QuestionDetail } from '../models'
 import { promptAction, router } from '@kit.ArkUI'
+import { tracking } from '../commons/utils/Tracking'
 
 @Component
 export struct HomePage {
   @StorageProp('topHeight')
   topHeight: number = 0
+
+  aboutToAppear(): void {
+    tracking.report(true)
+  }
 
   @Builder
   SwiperItemBuilder(src: ResourceStr) {

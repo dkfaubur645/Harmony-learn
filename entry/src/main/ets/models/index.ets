@@ -87,3 +87,9 @@ export interface QuestionOptParams {
   /* 1 点赞  2 收藏 */
   optType: 1 | 2
 }
+
+export interface TimeItem {
+  questionId: string
+  startTime: number
+  endTime: number
+}

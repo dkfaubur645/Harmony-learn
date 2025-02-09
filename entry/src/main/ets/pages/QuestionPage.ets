@@ -6,6 +6,7 @@ import { httpClient } from '../commons/utils/HttpClient'
 import { webview } from '@kit.ArkWeb'
 import { HcLoadingDialog } from '../commons/components/HcLoadingDialog'
 import { QuestionShareDialog } from '../views/question/QuestionShareDialog'
+import { tracking } from '../commons/utils/Tracking'
 
 @Entry
 @Component
@@ -14,6 +15,7 @@ struct QuestionPage {
   @State
   item: QuestionDetail = {} as QuestionDetail
   list: QuestionDetail[] = []
+  startTime: number = Date.now()
   @State
   questionIndex: number = 0
   controller = new webview.WebviewController()
@@ -42,8 +44,14 @@ struct QuestionPage {
     }
   }
 
+  onPageShow(): void {
+    this.startTime = Date.now()
+  }
+
   onPageHide(): void {
     this.dialog.close()
+    tracking.record(this.startTime, Date.now(), this.item.id)
+    tracking.report()
   }
 
   async getQuestionDetail(id: string) {
@@ -95,6 +103,8 @@ struct QuestionPage {
       this.item = fullItem
     }
     this.controller.runJavaScript(`writeHtml(\`${this.item.answer}\`)`)
+    tracking.record(this.startTime, Date.now(), item.id)
+    this.startTime = Date.now()
   }
 
   @Builder
