@@ -105,7 +105,10 @@ export struct QuestionListComp {
               .onClick(() => {
                 auth.checkAuth({
                   url: 'pages/QuestionPage',
-                  params: {item} as QuestionPageParams
+                  params: {
+                    item,
+                    list: this.list
+                  } as QuestionPageParams
                 })
               })
           }
