@@ -1,7 +1,7 @@
 import { HcNavBar } from '../commons/components/HcNavBar'
 import { HcTag } from '../commons/components/HcTag'
-import { QuestionDetail, QuestionPageParams } from '../models'
-import { router } from '@kit.ArkUI'
+import { QuestionDetail, QuestionOptParams, QuestionPageParams } from '../models'
+import { promptAction, router } from '@kit.ArkUI'
 import { httpClient } from '../commons/utils/HttpClient'
 import { webview } from '@kit.ArkWeb'
 import { HcLoadingDialog } from '../commons/components/HcLoadingDialog'
@@ -35,6 +35,32 @@ struct QuestionPage {
     return res
   }
 
+  async questionOpt(optType: 1 | 2, flag: 0 | 1) {
+    try {
+      const data: QuestionOptParams = {
+        id: this.item.id,
+        type: 0,
+        optType
+      }
+      // flag 是你要执行的操作 执行 | 取消
+      await httpClient.request<null, QuestionOptParams>({
+        url: flag === 1 ? 'question/opt' : 'question/unOpt',
+        method: 'post',
+        data
+      })
+      if (optType === 1) {
+        this.item.likeFlag = flag
+        promptAction.showToast({ message: flag ? '点赞成功' : '取消点赞' })
+      }
+      if (optType === 2) {
+        this.item.collectFlag = flag
+        promptAction.showToast({ message: flag ? '收藏成功' : '取消收藏' })
+      }
+    } catch (e) {
+      promptAction.showToast({ message: '操作失败' })
+    }
+  }
+
   onPageHide(): void {
     this.dialog.close()
   }
@@ -58,8 +84,10 @@ struct QuestionPage {
   @Builder
   MenuBuilder() {
     Menu() {
-      MenuItem({ content: '点赞' })
-      MenuItem({ content: '收藏' })
+      MenuItem({ content: this.item.likeFlag === 1 ? '取消点赞' : '点赞' })
+        .onClick(() => this.questionOpt(1, this.item.likeFlag === 1 ? 0 : 1))
+      MenuItem({ content: this.item.collectFlag === 1 ? '取消收藏' : '收藏' })
+        .onClick(() => this.questionOpt(2, this.item.collectFlag === 1 ? 0 : 1))
       MenuItem({ content: '点我反馈' })
       MenuItem({ content: '试题分享' })
     }

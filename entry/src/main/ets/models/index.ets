@@ -77,6 +77,7 @@ export interface QuestionDetail extends QuestionItem {
 
 export interface QuestionPageParams {
   item: QuestionItem
+  list: QuestionItem[]
 }
 
 export interface QuestionOptParams {
