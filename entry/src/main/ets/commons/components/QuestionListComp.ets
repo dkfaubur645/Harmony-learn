@@ -8,6 +8,7 @@ import { auth } from './Auth'
 export struct QuestionListComp {
   // 试题ID
   @Prop typeId: number
+  @Prop keyword: string = ''
   @State page: number = 1
   @Prop
   @Watch('onChangeSort') sort: SortType = SortType.Default
@@ -32,6 +33,7 @@ export struct QuestionListComp {
       url: 'question/list',
       params: {
         type: this.typeId,
+        keyword: this.keyword,
         questionBankType: 10,
         sort: this.sort,
         page: this.page,

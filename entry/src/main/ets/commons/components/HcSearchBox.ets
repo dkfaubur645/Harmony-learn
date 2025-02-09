@@ -1,3 +1,5 @@
+import { router } from '@kit.ArkUI'
+
 @Entry
 @Component
 export struct HcSearchBox {
@@ -30,5 +32,10 @@ export struct HcSearchBox {
     .borderRadius(this.boxHeight / 2)
     .justifyContent(FlexAlign.Center)
     .layoutWeight(this.layoutWeightValue)
+    .onClick(() => {
+      router.pushUrl({
+        url: 'pages/SearchPage'
+      })
+    })
   }
 }

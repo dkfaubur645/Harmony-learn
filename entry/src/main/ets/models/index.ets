@@ -49,7 +49,8 @@ export interface QuestionListParams {
   questionBankType: 9 | 10
   sort?: SortType
   page?: number
-  pageSize?: number
+  pageSize?: number,
+  keyword?: string
 }
 
 export interface User {
