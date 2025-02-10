@@ -70,6 +70,7 @@ struct ClockInPage {
         HmCalendar({
           selectedDays: this.selectedDays,
           onChangeMonth: month => {
+            // 2024-11
             const arr = month.split('-')
             this.getClockInfo({ year: arr[0], month: arr[1] })
           }
