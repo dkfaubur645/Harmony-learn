@@ -2,7 +2,7 @@ import { HcClockIn } from '../commons/components/HcClockIn'
 import { router } from '@kit.ArkUI'
 import { statusBar } from '../commons/utils/StatusBar'
 import { User } from '../models'
-import { formatTime } from '../commons/utils'
+import { formatTime, requestClockIn } from '../commons/utils'
 import { auth, UserStoreKey } from '../commons/components/Auth'
 import { audio } from '@kit.AudioKit'
 
@@ -125,6 +125,9 @@ export struct MinePage {
         }
 
         HcClockIn({ clockInCount: this.user.clockinNumbers })
+          .onClick(() => {
+            requestClockIn()
+          })
       }
       .width('100%')
       .height(100)

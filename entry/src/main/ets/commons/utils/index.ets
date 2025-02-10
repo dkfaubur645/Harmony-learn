@@ -1,6 +1,14 @@
+import { auth } from '../components/Auth'
+import { httpClient } from './HttpClient'
+import { promptAction, router } from '@kit.ArkUI'
+
 const day = 60 * 60 * 24
 const hour = 60 * 60
 const min = 60
+
+interface ClockRes {
+  clockinNumbers: number
+}
 
 export const formatTime = (second: number = 0) => {
   if (second > day) {
@@ -9,5 +17,20 @@ export const formatTime = (second: number = 0) => {
     return (second / hour).toFixed(1) + '小时'
   } else {
     return (second / min).toFixed(0) + '分钟'
+  }
+}
+
+export const requestClockIn = async () => {
+  const user = auth.getUser()
+  if (user.token) {
+    if (user.clockinNumbers === 0) {
+      const res = await httpClient.request<ClockRes>({ url: 'clockin', method: 'post' })
+      user.clockinNumbers = res.clockinNumbers
+      auth.setUser(user)
+      promptAction.showToast({ message: '打卡成功' })
+    }
+    router.pushUrl({ url: 'pages/ClockInPage' })
+  } else {
+    router.pushUrl({ url: 'pages/LoginPage' })
   }
 }

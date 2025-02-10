@@ -4,6 +4,7 @@
     "pages/QuestionPage",
     "pages/LoginPage",
     "pages/WebPage",
-    "pages/SearchPage"
+    "pages/SearchPage",
+    "pages/ClockInPage"
   ]
 }

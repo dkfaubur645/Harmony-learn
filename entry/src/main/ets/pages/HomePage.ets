@@ -1,18 +1,21 @@
-import { auth } from '../commons/components/Auth'
+import { auth, UserStoreKey } from '../commons/components/Auth'
 import { HcClockIn } from '../commons/components/HcClockIn'
 import { HcSearchBox } from '../commons/components/HcSearchBox'
 import { HcTag } from '../commons/components/HcTag'
 import { HomeCategory } from '../views/home/HomeCategory'
 import { scanBarcode } from '@kit.ScanKit'
 import { httpClient } from '../commons/utils/HttpClient'
-import { QuestionDetail } from '../models'
+import { QuestionDetail, User } from '../models'
 import { promptAction, router } from '@kit.ArkUI'
 import { tracking } from '../commons/utils/Tracking'
+import { requestClockIn } from '../commons/utils'
 
 @Component
 export struct HomePage {
   @StorageProp('topHeight')
   topHeight: number = 0
+  @StorageProp(UserStoreKey)
+  user: User = {} as User
 
   aboutToAppear(): void {
     tracking.report(true)
@@ -74,7 +77,10 @@ export struct HomePage {
           })
         // 搜索框
         HcSearchBox({ layoutWeightValue: 1 })
-        HcClockIn()
+        HcClockIn({ clockInCount: this.user.clockinNumbers })
+          .onClick(() => {
+            requestClockIn()
+          })
       }
       .padding({ left: 16, right: 16 })
       .width('100%')
