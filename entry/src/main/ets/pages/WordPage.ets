@@ -1,5 +1,7 @@
 import { HcNavBar } from '../commons/components/HcNavBar'
 import { util } from '@kit.ArkTS'
+import { webview } from '@kit.ArkWeb'
+import { promptAction } from '@kit.ArkUI'
 
 export interface WordItem {
   zh: string
@@ -15,6 +17,14 @@ struct WordPage {
   words: Words = {}
   @State
   wordKey: string = ''
+  @State
+  showTypeSheet: boolean = false
+  scroller = new Scroller()
+  @State
+  currentCode: string = ''
+  @State
+  showCodeSheet: boolean = false
+  webController = new webview.WebviewController()
 
   aboutToAppear() {
     this.initWords()
@@ -32,6 +42,59 @@ struct WordPage {
     // 转成对象
     this.words = JSON.parse(jsonStr) as Words
     this.wordKey = Object.keys(this.words)[0]
+  }
+
+  @Builder
+  TypeSheetBuilder() {
+    Column() {
+      Flex({ direction: FlexDirection.Row, wrap: FlexWrap.Wrap }) {
+        ForEach(Object.keys(this.words), (key: string) => {
+          Button() {
+            Text(key)
+              .fontSize(14)
+              .fontColor(key === this.wordKey ? $r('app.color.common_green') : $r('app.color.common_gray_01'))
+          }
+          .backgroundColor($r('app.color.common_gray_bg'))
+          .padding({
+            top: 6,
+            right: 12,
+            bottom: 6,
+            left: 12
+          })
+          .margin({ right: 12, bottom: 12 })
+          .onClick(() => {
+            this.wordKey = key
+            this.showTypeSheet = false
+            this.scroller.scrollTo({ yOffset: 0, xOffset: 0 })
+          })
+        })
+      }
+    }
+    .padding({
+      left: 16,
+      right: 16,
+      top: 8,
+      bottom: 34
+    })
+  }
+
+  @Builder
+  CodeSheetBuilder() {
+    Column() {
+      Web({ src: $rawfile('word.html'), controller: this.webController })
+        .width('100%')
+        .height(400)
+        .backgroundColor($r('app.color.common_gray_bg'))
+        .onPageEnd(() => {
+          this.webController.runJavaScript(`writeHtml(\`${this.currentCode}\`)`)
+        })
+    }
+    .padding({
+      left: 16,
+      right: 16,
+      top: 8,
+      bottom: 34
+    })
   }
 
   build() {
@@ -55,6 +118,14 @@ struct WordPage {
             .aspectRatio(1)
             .fillColor($r('app.color.common_gray_01'))
         }
+        .onClick(() => {
+          this.showTypeSheet = true
+        })
+        .bindSheet($$this.showTypeSheet, this.TypeSheetBuilder(), {
+          title: { title: '选择阶段' },
+          backgroundColor: $r('app.color.white'),
+          height: 400
+        })
       }
       .width('100%')
       .justifyContent(FlexAlign.SpaceBetween)
@@ -65,7 +136,7 @@ struct WordPage {
         .strokeWidth(8)
         .color($r('app.color.common_gray_bg'))
 
-      List() {
+      List({ scroller: this.scroller }) {
         ForEach(this.words[this.wordKey], (item: WordItem) => {
 
           ListItem() {
@@ -95,6 +166,14 @@ struct WordPage {
                   .fillColor(item.code ? $r('app.color.common_gray_01') : '#dddddd')
               }
               .alignSelf(ItemAlign.End)
+              .onClick(() => {
+                this.currentCode = item.code
+                if (this.currentCode) {
+                  this.showCodeSheet = true
+                } else {
+                  promptAction.showToast({ message: '暂无代码' })
+                }
+              })
             }
             .padding(16)
           }
@@ -108,5 +187,10 @@ struct WordPage {
     }
     .width('100%')
     .height('100%')
+    .bindSheet($$this.showCodeSheet, this.CodeSheetBuilder(), {
+      detents: [SheetSize.FIT_CONTENT],
+      backgroundColor: $r('app.color.white'),
+      title: { title: '详细代码' }
+    })
   }
 }
