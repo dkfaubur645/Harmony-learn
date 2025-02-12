@@ -1,8 +1,32 @@
+import { media } from '@kit.MediaKit'
+
 @CustomDialog
 export struct WordDialog {
   controller: CustomDialogController
   @Prop en: string = ''
   @Prop zh: string = ''
+  avPlayer?: media.AVPlayer
+
+  async aboutToAppear() {
+    const avPlayer = await media.createAVPlayer()
+    avPlayer.on('stateChange', state => {
+      if (state === 'initialized') {
+        avPlayer.prepare()
+      } else if (state === 'prepared') {
+        avPlayer.loop = true
+        avPlayer.play()
+      }
+    })
+    avPlayer.url = `https://dict.youdao.com/dictvoice?type=1&audio=${this.en}`
+    this.avPlayer = avPlayer
+  }
+
+  aboutToDisappear(): void {
+    if (this.avPlayer) {
+      this.avPlayer.stop()
+      this.avPlayer.release()
+    }
+  }
 
   build() {
     Column({ space: 10 }) {

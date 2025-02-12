@@ -2,6 +2,7 @@ import { HcNavBar } from '../commons/components/HcNavBar'
 import { util } from '@kit.ArkTS'
 import { webview } from '@kit.ArkWeb'
 import { promptAction } from '@kit.ArkUI'
+import { WordDialog } from '../views/Word/WordDialog'
 
 export interface WordItem {
   zh: string
@@ -24,7 +25,14 @@ struct WordPage {
   currentCode: string = ''
   @State
   showCodeSheet: boolean = false
+  @State currentEn: string = ''
+  @State currentZh: string = ''
   webController = new webview.WebviewController()
+  dialog = new CustomDialogController({
+    builder: WordDialog({ en: this.currentEn, zh: this.currentZh }),
+    customStyle: true,
+    alignment: DialogAlignment.Center
+  })
 
   aboutToAppear() {
     this.initWords()
@@ -146,6 +154,11 @@ struct WordPage {
                 .aspectRatio(1)
                 .alignSelf(ItemAlign.Start)
                 .fillColor($r('app.color.common_gray_03'))
+                .onClick(() => {
+                  this.currentEn = item.en
+                  this.currentZh = item.zh
+                  this.dialog.open()
+                })
               Column({ space: 10 }) {
                 Text(item.en)
                   .fontWeight(FontWeight.Bold)
