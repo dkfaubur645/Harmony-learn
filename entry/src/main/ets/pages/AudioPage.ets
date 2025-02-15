@@ -2,6 +2,10 @@ import { HcNavBar } from '../commons/components/HcNavBar';
 import { abilityAccessCtrl, Permissions } from '@kit.AbilityKit';
 import { promptAction, router } from '@kit.ArkUI';
 import { permission } from '../commons/utils/Permission';
+import { logger } from '../commons/utils/Logger';
+import { media } from '@kit.MediaKit';
+import { fileIo } from '@kit.CoreFileKit';
+import { formToJSON } from '@ohos/axios';
 
 @Entry
 @Component
@@ -16,6 +20,9 @@ struct AudioPage {
       { text: '去授权', color: $r('app.color.black') }
     ]
   }
+  avRecorder?: media.AVRecorder
+  fd?: number
+  filePath?: string
 
   async getPermission() {
     try {
@@ -34,7 +41,7 @@ struct AudioPage {
       }
       router.back()
     } catch (e) {
-      promptAction.showToast({ message: '未授权' })
+      promptAction.showToast({ message: `未授权:${e}` })
       router.back()
     }
   }
@@ -43,10 +50,49 @@ struct AudioPage {
     this.getPermission()
   }
 
+  async startRecord() {
+    const ctx = getContext(this)
+    const filePath = ctx.filesDir + '/' + Date.now() + '.m4a'
+    this.filePath = filePath
+    const file = fileIo.openSync(filePath, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE)
+    this.fd = file.fd
+    const config: media.AVRecorderConfig = {
+      audioSourceType: media.AudioSourceType.AUDIO_SOURCE_TYPE_MIC,
+      profile: {
+        audioBitrate: 100000,
+        audioChannels: 1,
+        audioCodec: media.CodecMimeType.AUDIO_AAC,
+        audioSampleRate: 48000,
+        fileFormat: media.ContainerFormatType.CFT_MPEG_4A
+      },
+      url: `fd://${file.fd}`
+    }
+    const avRecorder = await media.createAVRecorder()
+    await avRecorder.prepare(config)
+    await avRecorder.start()
+    this.avRecorder = avRecorder
+  }
+
+  async stopRecord() {
+    if (this.avRecorder) {
+      await this.avRecorder.stop()
+      await this.avRecorder.release()
+      fileIo.closeSync(this.fd)
+    }
+  }
+
   build() {
 
     Column() {
       HcNavBar({ title: '面试路由', showRightIcon: false })
+      Button('开始录音')
+        .onClick(() => {
+          this.startRecord()
+        })
+      Button('结束录音')
+        .onClick(() => {
+          this.stopRecord()
+        })
     }
   }
 }
