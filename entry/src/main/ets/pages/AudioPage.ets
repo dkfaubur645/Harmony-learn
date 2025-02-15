@@ -6,6 +6,7 @@ import { logger } from '../commons/utils/Logger';
 import { media } from '@kit.MediaKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { formToJSON } from '@ohos/axios';
+import { AudioBoComp } from '../views/AudioBoComp';
 
 @Entry
 @Component
@@ -23,6 +24,9 @@ struct AudioPage {
   avRecorder?: media.AVRecorder
   fd?: number
   filePath?: string
+  timer?: number
+  @State
+  maxAmplitude: number = 0
 
   async getPermission() {
     try {
@@ -71,6 +75,11 @@ struct AudioPage {
     await avRecorder.prepare(config)
     await avRecorder.start()
     this.avRecorder = avRecorder
+
+    this.timer = setInterval(async () => {
+      this.maxAmplitude = await avRecorder.getAudioCapturerMaxAmplitude()
+      logger.debug('startRecord', this.maxAmplitude.toString())
+    }, 100)
   }
 
   async stopRecord() {
@@ -78,6 +87,8 @@ struct AudioPage {
       await this.avRecorder.stop()
       await this.avRecorder.release()
       fileIo.closeSync(this.fd)
+      clearInterval(this.timer)
+      this.maxAmplitude = 0
     }
   }
 
@@ -93,6 +104,8 @@ struct AudioPage {
         .onClick(() => {
           this.stopRecord()
         })
+      AudioBoComp({ maxAmplitude: this.maxAmplitude })
+        .padding({ left: 20, right: 20 })
     }
   }
 }
