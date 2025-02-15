@@ -7,6 +7,7 @@ import { media } from '@kit.MediaKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { formToJSON } from '@ohos/axios';
 import { AudioBoComp } from '../views/AudioBoComp';
+import { AudioView } from '../views/AudioView';
 
 @Entry
 @Component
@@ -129,27 +130,7 @@ struct AudioPage {
   build() {
 
     Column() {
-      HcNavBar({ title: '面试路由', showRightIcon: false })
-      Button('开始录音')
-        .onClick(() => {
-          this.startRecord()
-        })
-      Button('结束录音')
-        .onClick(() => {
-          this.stopRecord()
-        })
-      AudioBoComp({ maxAmplitude: this.maxAmplitude })
-        .padding({ left: 20, right: 20 })
-      Button('开始播放')
-        .onClick(() => {
-          this.startPlay()
-        })
-      Button('结束播放')
-        .onClick(() => {
-          this.stopPlay()
-        })
-      Progress({ total: this.total, value: this.value })
-        .width('100%')
+      AudioView()
     }
   }
 }
