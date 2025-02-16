@@ -109,6 +109,9 @@ export struct MinePage {
                 .aspectRatio(1)
                 .fillColor($r('app.color.common_gray_01'))
             }
+            .onClick(() => {
+              auth.checkAuth({ url: 'pages/ProfilePage' })
+            })
           }
           .layoutWeight(1)
           .alignItems(HorizontalAlign.Start)
@@ -137,8 +140,6 @@ export struct MinePage {
         this.navBuilder({
           icon: $r('app.media.ic_mine_history'), name: '历史记录', onClick: () => {
             // TODO
-            this.user.token = ''
-            auth.setUser(this.user)
           }
         })
         this.navBuilder({
@@ -182,7 +183,7 @@ export struct MinePage {
         this.toolsBuilder({ icon: $r('app.media.ic_mine_info'), name: '关于我们' })
         this.toolsBuilder({
           icon: $r('app.media.ic_mine_setting'), name: '设置', onClick: () => {
-            // TODO
+            auth.checkAuth({ url: 'pages/SettingsPage' })
           }
         })
       }
