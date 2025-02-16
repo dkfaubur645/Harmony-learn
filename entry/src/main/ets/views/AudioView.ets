@@ -1,12 +1,24 @@
+import { auth } from '../commons/components/Auth'
 import { HcNavBar } from '../commons/components/HcNavBar'
-import { InterviewAudioItem } from '../commons/utils/AudioDB'
+import { audioDB, InterviewAudioItem } from '../commons/utils/AudioDB'
 import { AudioBoComp } from './AudioBoComp'
 import { AudioItemComp } from './AudioItemComp'
 import { AudioRecordComp } from './AudioRecordComp'
 
 @Component
 export struct AudioView {
-  @State list: InterviewAudioItem[] = [{} as InterviewAudioItem, {} as InterviewAudioItem]
+  @State list: InterviewAudioItem[] = []
+
+  async aboutToAppear() {
+    await audioDB.initStore()
+    await this.getList()
+  }
+
+  async getList() {
+    const user = auth.getUser()
+    const list = await audioDB.query(user.id)
+    this.list = list
+  }
 
   build() {
     Column() {
@@ -16,15 +28,7 @@ export struct AudioView {
           ForEach(this.list, (item: InterviewAudioItem) => {
             ListItem() {
               AudioItemComp({
-                item: {
-                  id: 1,
-                  name: '2024年10月01日_10点10分10秒',
-                  path: '/data/el/xxx',
-                  user_id: '100',
-                  duration: 10000,
-                  size: 10000,
-                  create_time: 10000
-                }
+                item: item
               })
             }
           })
@@ -35,7 +39,13 @@ export struct AudioView {
       .width('100%')
       .layoutWeight(1)
 
-      AudioRecordComp()
+      AudioRecordComp({
+        onRecordEnd: async (item) => {
+          // 入库
+          await audioDB.insert(item)
+          this.getList()
+        }
+      })
     }
     .width('100%')
     .height('100%')

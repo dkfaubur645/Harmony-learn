@@ -1,15 +1,23 @@
 import { media } from '@kit.MediaKit'
 import { fileIo } from '@kit.CoreFileKit'
+import { InterviewAudioItem } from '../commons/utils/AudioDB'
+import { auth } from '../commons/components/Auth'
+
+import dayjs from 'dayjs'
 
 @Component
 export struct AudioRecordComp {
+  startTime: number = Date.now()
   @StorageProp('bottomHeight') bottomHeight: number = 0
-
   avRecorder?: media.AVRecorder
   fd?: number
   filePath?: string
   timer?: number
   @State maxAmplitude: number = 0
+  @State
+  recording: boolean = false
+  onRecordEnd: (item: InterviewAudioItem) => void = () => {
+  }
 
   async startRecord() {
     // 1. 准备一个文件接收录音
@@ -39,6 +47,7 @@ export struct AudioRecordComp {
     this.timer = setInterval(async () => {
       this.maxAmplitude = await avRecorder.getAudioCapturerMaxAmplitude()
     }, 100)
+    this.startTime = Date.now()
   }
 
   async stopRecord() {
@@ -60,7 +69,23 @@ export struct AudioRecordComp {
           .aspectRatio(1)
           .fillColor($r('app.color.white'))
           .onClick(async () => {
-            // TODO 开始和停止录音
+            if (this.recording) {
+              await this.stopRecord()
+              this.recording = false
+              const stat = fileIo.statSync(this.filePath)
+              this.onRecordEnd({
+                id: null,
+                name: dayjs().format('YYYY年MM月DD日_HH时mm分ss秒'),
+                path: this.filePath || '',
+                duration: Date.now() - this.startTime,
+                size: stat.size,
+                user_id: auth.getUser().id,
+                create_time: Date.now()
+              })
+            } else {
+              await this.startRecord()
+              this.recording = true
+            }
           })
       }
       .justifyContent(FlexAlign.Center)
@@ -68,12 +93,17 @@ export struct AudioRecordComp {
       .width(50)
       .borderRadius(25)
       .margin({ top: 20 })
-      .backgroundColor($r('app.color.black'))
+      .backgroundColor(this.recording ? $r('app.color.common_blue') : $r('app.color.black'))
     }
     .width('100%')
     .height(240)
     .backgroundColor($r('app.color.common_gray_bg'))
-    .padding({ bottom: this.bottomHeight, left: 80, right: 80, top: 20 })
+    .padding({
+      bottom: this.bottomHeight,
+      left: 80,
+      right: 80,
+      top: 20
+    })
   }
 }
 
