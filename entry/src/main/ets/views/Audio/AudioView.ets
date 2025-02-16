@@ -6,11 +6,14 @@ import { AudioBoComp } from './AudioBoComp'
 import { AudioItemComp } from './AudioItemComp'
 import { AudioRecordComp } from './AudioRecordComp'
 import { InputDialog } from './InputDialog'
+import { fileIo } from '@kit.CoreFileKit'
+import { AudioPlayer } from './AudioPlayer'
 
 @Component
 export struct AudioView {
   @State list: InterviewAudioItem[] = []
   @State currentItem: InterviewAudioItem = {} as InterviewAudioItem
+  @State isShow: boolean = false
   dialog = new CustomDialogController({
     builder: InputDialog({
       name: this.currentItem.name,
@@ -53,10 +56,19 @@ export struct AudioView {
           if (item.id) {
             await audioDB.delete(item.id)
             this.getList()
+            // 删除录音文件
+            await fileIo.unlinkSync(item.path)
           }
         })
     }
     .height('100%')
+  }
+
+  @Builder
+  PlayerBuilder() {
+    Column() {
+      AudioPlayer({ item: this.currentItem })
+    }
   }
 
   build() {
@@ -69,6 +81,10 @@ export struct AudioView {
               AudioItemComp({
                 item: item
               })
+                .onClick(() => {
+                  this.currentItem = item
+                  this.isShow = true
+                })
             }
             .swipeAction({
               end: this.ListItemSwiperBuilder(item)
@@ -91,6 +107,7 @@ export struct AudioView {
     }
     .width('100%')
     .height('100%')
+    .bindContentCover($$this.isShow, this.PlayerBuilder())
   }
 }
 
