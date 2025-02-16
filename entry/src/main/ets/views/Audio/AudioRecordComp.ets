@@ -1,7 +1,7 @@
 import { media } from '@kit.MediaKit'
 import { fileIo } from '@kit.CoreFileKit'
-import { InterviewAudioItem } from '../commons/utils/AudioDB'
-import { auth } from '../commons/components/Auth'
+import { InterviewAudioItem } from '../../commons/utils/AudioDB'
+import { auth } from '../../commons/components/Auth'
 
 import dayjs from 'dayjs'
 

@@ -1,4 +1,4 @@
-import { InterviewAudioItem } from "../commons/utils/AudioDB"
+import { InterviewAudioItem } from "../../commons/utils/AudioDB"
 
 @Component
 export struct AudioItemComp {

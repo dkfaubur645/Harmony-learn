@@ -6,8 +6,8 @@ import { logger } from '../commons/utils/Logger';
 import { media } from '@kit.MediaKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { formToJSON } from '@ohos/axios';
-import { AudioBoComp } from '../views/AudioBoComp';
-import { AudioView } from '../views/AudioView';
+import { AudioBoComp } from '../views/Audio/AudioBoComp';
+import { AudioView } from '../views/Audio/AudioView';
 
 @Entry
 @Component
