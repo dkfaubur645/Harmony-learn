@@ -1,7 +1,10 @@
 import { router } from '@kit.ArkUI';
 import { auth } from '../commons/components/Auth';
 import { HcNavBar } from '../commons/components/HcNavBar';
+import { ColorModeKey } from '../commons/utils/Theme';
 import { User } from '../models';
+import { SettingsThemeDialog } from '../views/Settings/SettingsThemeDialog';
+import { ConfigurationConstant } from '@kit.AbilityKit';
 
 export interface Tool {
   icon?: ResourceStr
@@ -14,6 +17,13 @@ export interface Tool {
 @Entry
 @Component
 struct SettingsPage {
+  dialog = new CustomDialogController({
+    builder: SettingsThemeDialog(),
+    alignment: DialogAlignment.Bottom
+  })
+  @StorageProp(ColorModeKey) colorMode: ConfigurationConstant.ColorMode =
+    ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT
+
   @Builder
   toolsBuilder(tool: Tool) {
     Row() {
@@ -71,10 +81,10 @@ struct SettingsPage {
         this.toolsBuilder({ name: '消息推送', radius: 1 })
         this.toolsBuilder({
           name: '深色模式',
-          value: '已关闭',
+          value: this.colorMode !== ConfigurationConstant.ColorMode.COLOR_MODE_DARK ? '已关闭' : '已开启',
           radius: 1,
           onClick: () => {
-            // TODO 设置主题
+            this.dialog.open()
           }
         })
         this.toolsBuilder({

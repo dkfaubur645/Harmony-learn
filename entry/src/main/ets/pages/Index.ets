@@ -1,6 +1,7 @@
 import { auth } from '../commons/components/Auth';
 import { fullScreen } from '../commons/utils/fullScreen'
 import { statusBar } from '../commons/utils/StatusBar'
+import { theme } from '../commons/utils/Theme';
 import { HomePage } from './HomePage';
 import { InterViewPage } from './InterViewPage';
 import { MinePage } from './MinePage';
@@ -13,6 +14,7 @@ interface TabItem {
 }
 
 auth.initUser()
+theme.initTheme()
 
 @Entry
 @Component
