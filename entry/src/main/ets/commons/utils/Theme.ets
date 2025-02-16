@@ -1,4 +1,4 @@
-import { ConfigurationConstant } from '@kit.AbilityKit'
+import { common, ConfigurationConstant } from '@kit.AbilityKit'
 
 export const ColorModeKey = 'hc-color-mode'
 
@@ -17,6 +17,9 @@ class Theme {
     AppStorage.set<ConfigurationConstant.ColorMode>(ColorModeKey, mode)
     const ctx = AppStorage.get<Context>('context')
     ctx?.getApplicationContext().setColorMode(mode)
+    // config.colorMode 只有 COLOR_MODE_DARK 和 COLOR_MODE_LIGHT , 也就是可以判断是否是暗色
+    AppStorage.setOrCreate('isDark',
+      (ctx as common.UIAbilityContext).config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK)
   }
 
   // 跟随系统
