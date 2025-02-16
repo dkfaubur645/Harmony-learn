@@ -1,10 +1,11 @@
-import { router } from '@kit.ArkUI';
+import { promptAction, router } from '@kit.ArkUI';
 import { auth } from '../commons/components/Auth';
 import { HcNavBar } from '../commons/components/HcNavBar';
 import { ColorModeKey } from '../commons/utils/Theme';
 import { User } from '../models';
 import { SettingsThemeDialog } from '../views/Settings/SettingsThemeDialog';
 import { ConfigurationConstant } from '@kit.AbilityKit';
+import { fileIo, storageStatistics } from '@kit.CoreFileKit';
 
 export interface Tool {
   icon?: ResourceStr
@@ -23,6 +24,36 @@ struct SettingsPage {
   })
   @StorageProp(ColorModeKey) colorMode: ConfigurationConstant.ColorMode =
     ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT
+  @State
+  cache: string = ''
+
+  calcCache() {
+    storageStatistics.getCurrentBundleStats()
+      .then(res => {
+        this.cache = (res.cacheSize / (1000 * 1000)).toFixed(2) + 'MB'
+      })
+  }
+
+  onPageShow(): void {
+    this.calcCache()
+  }
+
+  clearCache() {
+    const ctx = getContext()
+    const ctxCacheDir = ctx.cacheDir
+    const ctxExist = fileIo.accessSync(ctxCacheDir)
+    if (ctxExist) {
+      fileIo.rmdirSync(ctxCacheDir)
+    }
+    const app = ctx.getApplicationContext()
+    const appCacheDir = app.cacheDir
+    const appExist = fileIo.accessSync(appCacheDir)
+    if (appExist) {
+      fileIo.rmdirSync(appCacheDir)
+    }
+    promptAction.showToast({ message: '清理完毕' })
+    this.calcCache()
+  }
 
   @Builder
   toolsBuilder(tool: Tool) {
@@ -88,8 +119,8 @@ struct SettingsPage {
           }
         })
         this.toolsBuilder({
-          name: '清除应用缓存', value: '10MB', onClick: () => {
-            // TODO 清除缓存
+          name: '清除应用缓存', value: this.cache, onClick: () => {
+            this.clearCache()
           }
         })
         this.toolsBuilder({ name: '当前版本', value: '1.0.0', radius: 2 })
