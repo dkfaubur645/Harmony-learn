@@ -1,6 +1,6 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { window } from '@kit.ArkUI';
+import { KeyboardAvoidMode, window } from '@kit.ArkUI';
 import { logger } from '../commons/utils/Logger';
 import { fullScreen } from '../commons/utils/fullScreen';
 
@@ -21,6 +21,7 @@ export default class EntryAbility extends UIAbility {
     // 开启沉浸式
     fullScreen.enable()
     windowStage.loadContent('pages/Index', (err) => {
+      windowStage.getMainWindowSync().getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE)
       if (err.code) {
         logger.error('testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err) ?? '');
         return;

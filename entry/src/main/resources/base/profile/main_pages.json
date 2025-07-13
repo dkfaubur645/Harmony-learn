@@ -10,6 +10,7 @@
     "pages/WordPage",
     "pages/AudioPage",
     "pages/SettingsPage",
-    "pages/ProfilePage"
+    "pages/ProfilePage",
+    "pages/SocketAI"
   ]
 }
